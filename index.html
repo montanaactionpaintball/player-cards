@@ -89,6 +89,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 <div class="segl">Direction</div><div class="seg" id="segdir" role="group" aria-label="Card direction"><button type="button" data-v="h">Horizontal (wide)</button><button type="button" data-v="v">Vertical (tall)</button></div>
 <div class="segl">Size</div><div class="seg" id="segsz" role="group" aria-label="Card size"><button type="button" data-v="cr80">Standard (CR80)</button><button type="button" data-v="cr100">Oversized (CR100)</button></div>
 <label for="hole">Badge hole</label><select id="hole"><option value="slot">Slot punch (badge clip or lanyard)</option><option value="round">Round hole (ring or ball chain)</option></select>
+<label for="hpos">Hole position</label><select id="hpos"><option value="center">Top center</option><option value="left">Top left</option><option value="right">Top right (emblem moves down)</option></select>
 <p class="note" style="margin:4px 0 0">Every card gets a punch spot at the top. Punch on the dashed line.</p>
 
 <h2>Player</h2>
@@ -311,7 +312,7 @@ SC.forEach(([k,n,sk,gr,bk,fr,o={}])=>BGS.push([k,n,(c,w,h)=>{const S=SKY[sk];c.f
  if(bk)M[bk](c,w*(o.bx||.74),h*(o.by||.3),h*(o.bs||.5),S[2],o);if(!['none','sand','city'].includes(gr)){c.globalAlpha=.55;hills(c,w,h,mix(S[1],S[2],.35),.64,k.length);c.globalAlpha=.8;hills(c,w,h,mix(S[1],S[2],.65),.74,k.length+9);c.globalAlpha=1;const hz=c.createLinearGradient(0,h*.55,0,h);hz.addColorStop(0,S[1]+'00');hz.addColorStop(1,S[1]+'33');c.fillStyle=hz;c.fillRect(0,h*.55,w,h*.45)}GR[gr](c,w,h,S[2]);if(fr){c.save();M[fr](c,w*(o.fx||.74),h*(o.fy||.55),h*(o.fs||.6),S[2],o);c.restore()}}]));
 // ---- Calling card pack 2 (Dec 12): titled cards, name tags, flags ----
 Object.assign(SKY,{ocean:['#0a3a5a','#2a8ab8','#04121c',0],deep:['#010a12','#0a4a6a','#000508',0],rose:['#3a0818','#ff6fa8','#1a040a',0],casino:['#03200f','#16884a','#021008',0],ice:['#0a2a45','#9fdcff','#d8eef8',0],red:['#1a0204','#d8202a','#0a0102',0]});
-function cap(c,w,h,t,o={}){if(!t)return;c.save();c.textAlign='center';const U=h/400;let f=(o.cs||70)*U;const fam='"Saira Stencil One",Impact,sans-serif';c.font=`${f}px ${fam}`;const mw=w*(o.cw||.5);while(c.measureText(t).width>mw&&f>7){f-=1;c.font=`${f}px ${fam}`}let x=w*(o.ccx||.36),y=h*(o.ccy||.2)+f*.35;if(typeof CAPZ!='undefined'&&CAPZ&&c===cx){if(CAPZ.side){const L=24,R=CAPZ.left-18;while(c.measureText(t).width>R-L&&f>7){f-=1;c.font=`${f}px ${fam}`}x=(L+R)/2;y=Math.max(h*.13,f*.9)+f*.35}else{y=Math.max(y,CAPZ.bot+f*1.05)}}c.lineJoin='round';c.lineWidth=Math.max(2,f*.18);c.strokeStyle='#000d';c.strokeText(t,x,y);c.fillStyle=o.cc||'#fff';c.fillText(t,x,y);c.restore()}
+function cap(c,w,h,t,o={}){if(!t)return;c.save();c.textAlign='center';const U=h/400;let f=(o.cs||70)*U;const fam='"Saira Stencil One",Impact,sans-serif';c.font=`${f}px ${fam}`;const mw=w*(o.cw||.5);while(c.measureText(t).width>mw&&f>7){f-=1;c.font=`${f}px ${fam}`}let x=w*(o.ccx||.36),y=h*(o.ccy||.2)+f*.35;if(typeof CAPZ!='undefined'&&CAPZ&&c===cx){if(CAPZ.side){const L=CAPZ.L,R=CAPZ.R;while(c.measureText(t).width>R-L&&f>7){f-=1;c.font=`${f}px ${fam}`}x=(L+R)/2;y=Math.max(h*.13,f*.9)+f*.35}else{y=Math.max(y,CAPZ.bot+f*1.05)}}c.lineJoin='round';c.lineWidth=Math.max(2,f*.18);c.strokeStyle='#000d';c.strokeText(t,x,y);c.fillStyle=o.cc||'#fff';c.fillText(t,x,y);c.restore()}
 function heartP(c,hx,hy,z,k){c.fillStyle=k;c.beginPath();c.moveTo(hx,hy+z*.3);c.bezierCurveTo(hx-z*.55,hy-z*.05,hx-z*.3,hy-z*.45,hx,hy-z*.18);c.bezierCurveTo(hx+z*.3,hy-z*.45,hx+z*.55,hy-z*.05,hx,hy+z*.3);c.fill()}
 function star5(c,x,y,r,ir=.382,n=5,rot=-Math.PI/2){c.beginPath();for(let i=0;i<n*2;i++){const rr=i%2?r*ir:r,a=rot+i*Math.PI/n;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}
 Object.assign(M,{
@@ -726,7 +727,7 @@ const val=id=>$(id).value.trim();
 function fit(t,max,font,size,min){let s=size;cx.font=`${s}px ${font}`;while(cx.measureText(t).width>max&&s>min){s-=2;cx.font=`${s}px ${font}`}return s}
 const STEN='"Saira Stencil One", Impact, sans-serif',RJ='Rajdhani, sans-serif';
 let CAPZ=null;
-function banner(w,h){const u=upi(),pw=$('hole').value=='round'?u*.46:u*.8;CAPZ=W>H?{side:1,left:(W-pw)/2}:{bot:holeBot()+(($('ctype').value!='player')?H*.075:0)};cx.save();cx.beginPath();cx.rect(0,0,w,h);cx.clip();
+function banner(w,h){const u=upi(),pw=$('hole').value=='round'?u*.46:u*.8;const hc=holeCX(),x0=hc-pw/2,x1=hc+pw/2,hp=$('hpos').value;CAPZ=W>H?{side:1,L:hp=='left'?x1+18:24,R:hp=='left'?W-220:x0-18}:{bot:holeBot()+(($('ctype').value!='player')?H*.075:0)};cx.save();cx.beginPath();cx.rect(0,0,w,h);cx.clip();
  if(st.bgimg){const im=st.bgimg,s=Math.max(w/im.width,h/im.height);cx.drawImage(im,(w-im.width*s)/2,(h-im.height*s)/2,im.width*s,im.height*s);vig(cx,w,h,.5)}else drawBg(cx,w,h,st.bg);
  applyTint(cx,w,h,TINTS[st.tint]);fx(cx,w,h,$('fx').value);cx.restore();CAPZ=null}
 function emblem(x,y,r){if(st.noem)return;cx.save();cx.translate(x,y);cx.shadowColor='#000a';cx.shadowBlur=12;if(st.emimg){const im=st.emimg,s=Math.min(r*2/im.width,r*2/im.height);cx.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s)}else drawEm(cx,st.em,r*2,st.fin,st.acc);cx.restore()}
@@ -770,7 +771,7 @@ function draw(){const z=SIZES.find(q=>q[0]==$('size').value)||SIZES[0];cv.width=
  save()}
 
 function load(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>cb(i);i.src=r.result};r.readAsDataURL(f)}
-const FIELDS=['fx','size','hole','cs','tag','title','role','yrs','pass','load','bday','ctype'];
+const FIELDS=['fx','size','hole','hpos','cs','tag','title','role','yrs','pass','load','bday','ctype'];
 function save(){try{localStorage.setItem('mapCard3',JSON.stringify({tint:st.tint,bg:st.bg,em:st.em,fin:st.fin,noem:st.noem,acc:st.acc,...Object.fromEntries(FIELDS.map(k=>[k,$(k).value]))}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('mapCard3')||'null');if(s){['tint','bg','em','fin','noem','acc'].forEach(k=>s[k]!=null&&(st[k]=s[k]));if(typeof st.em!='object')st.em=preset(EMS[0]);FIELDS.forEach(k=>s[k]!=null&&($(k).value=s[k]));$('samp').hidden=true}}catch(e){}
 if(st.em&&st.em.real===undefined)st.em.real=true;if(!$('cs').value)$('cs').value='Raven';
@@ -787,7 +788,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='save'){const url=cv.toDataURL('image/png');$('outimg').src=url;$('out').style.display='block';try{const a=document.createElement('a');a.href=url;a.download=((val('cs')||'player')+'-card.png').replace(/[^\w.-]/g,'_');document.body.appendChild(a);a.click();a.remove()}catch(err){}$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  else return;
  $('samp').hidden=true;pressAll();draw()});
-document.querySelectorAll('#fx,#size,#hole,#pass,#cs,#tag,#title,#role,#yrs,#load,#zoom').forEach(i=>i.addEventListener('input',()=>{$('samp').hidden=true;draw()}));
+document.querySelectorAll('#fx,#size,#hole,#hpos,#pass,#cs,#tag,#title,#role,#yrs,#load,#zoom').forEach(i=>i.addEventListener('input',()=>{$('samp').hidden=true;draw()}));
 function randName(){const o=[...$('cs').options].filter(o=>!o.disabled&&!o.hidden);if(o.length)$('cs').value=pick(o).value}
 $('randname').addEventListener('click',()=>{randName();$('samp').hidden=true;draw()});
 $('randall').addEventListener('click',()=>{randName();$('rand').click()});
@@ -814,9 +815,11 @@ function kids(){const a=ageNow(),t=a==null?0:a<15?15:a<18?18:0;const pick=k=>new
  const cur=EMS.find(e=>e[2]==st.em.f&&e[3]==st.em.y);if(cur&&em.has(cur[0]))Object.assign(st.em,{f:'shield',y:'skull'});
  $('kidnote').textContent=t?`Kids mode on (under ${t}): mature cards, titles and emblems are hidden.`:''}
 function upi(){const z=SIZES.find(q=>q[0]==$('size').value)||SIZES[0];return 300*W/z[2]}
-function eY(y,r){return $('ctype').value=='player'?y:holeBot()+H*.075+r+14}
+function eY(y,r){if($('ctype').value!='player')return holeBot()+H*.075+r+14;return $('hpos').value=='right'?holeBot()+r+8:y}
+function holePW(){const u=upi();return $('hole').value=='round'?u*.46:u*.8}
+function holeCX(){const p=$('hpos').value,u=upi(),pw=holePW();return p=='left'?u*.2+pw/2:p=='right'?W-u*.2-pw/2:W/2}
 function holeBot(){const u=upi();return $('hole').value=='round'?u*.5:u*.4}
-function holeGuide(){let h=$('hole').value;if(h!='round'){h='slot';$('hole').value='slot'}const u=upi();cx.save();const pw=h=='slot'?u*.8:u*.46,ph=h=='slot'?u*.36:u*.46,px=(W-pw)/2,py=h=='slot'?u*.02:u*.02,pr=Math.min(pw,ph)*.45;cx.beginPath();cx.roundRect(px,py,pw,ph,pr);cx.fillStyle='#000000b3';cx.fill();cx.lineWidth=2;cx.strokeStyle=st.acc;cx.stroke();cx.beginPath();if(h=='slot'){const sw=u*.55,sh=u*.14,sx=(W-sw)/2,sy=u*.13,r=sh/2;cx.moveTo(sx+r,sy);cx.arcTo(sx+sw,sy,sx+sw,sy+sh,r);cx.arcTo(sx+sw,sy+sh,sx,sy+sh,r);cx.arcTo(sx,sy+sh,sx,sy,r);cx.arcTo(sx,sy,sx+sw,sy,r);cx.closePath()}else{cx.arc(W/2,u*.25,u*.125,0,7)}cx.fillStyle='#ffffff26';cx.fill();cx.lineWidth=3;cx.strokeStyle='#000a';cx.stroke();cx.setLineDash([7,5]);cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.restore()}
+function holeGuide(){let h=$('hole').value;if(h!='round'){h='slot';$('hole').value='slot'}const u=upi();cx.save();const pw=h=='slot'?u*.8:u*.46,ph=h=='slot'?u*.36:u*.46,hc=holeCX(),px=hc-pw/2,py=h=='slot'?u*.02:u*.02,pr=Math.min(pw,ph)*.45;cx.beginPath();cx.roundRect(px,py,pw,ph,pr);cx.fillStyle='#000000b3';cx.fill();cx.lineWidth=2;cx.strokeStyle=st.acc;cx.stroke();cx.beginPath();if(h=='slot'){const sw=u*.55,sh=u*.14,sx=hc-sw/2,sy=u*.13,r=sh/2;cx.moveTo(sx+r,sy);cx.arcTo(sx+sw,sy,sx+sw,sy+sh,r);cx.arcTo(sx+sw,sy+sh,sx,sy+sh,r);cx.arcTo(sx,sy+sh,sx,sy,r);cx.arcTo(sx,sy,sx+sw,sy,r);cx.closePath()}else{cx.arc(hc,u*.25,u*.125,0,7)}cx.fillStyle='#ffffff26';cx.fill();cx.lineWidth=3;cx.strokeStyle='#000a';cx.stroke();cx.setLineDash([7,5]);cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.restore()}
 function segSync(){const v=$('size').value;document.querySelectorAll('#segdir button').forEach(b=>b.setAttribute('aria-pressed',String(v.endsWith(b.dataset.v))));document.querySelectorAll('#segsz button').forEach(b=>b.setAttribute('aria-pressed',String(v.startsWith(b.dataset.v))))}
 function setSize(sz,dir){const v=$('size').value;$('size').value=(sz||v.slice(0,-1))+(dir||v.slice(-1));$('size').dispatchEvent(new Event('input'))}
 document.querySelectorAll('#segdir button').forEach(b=>b.addEventListener('click',()=>setSize(null,b.dataset.v)));document.querySelectorAll('#segsz button').forEach(b=>b.addEventListener('click',()=>setSize(b.dataset.v,null)));
