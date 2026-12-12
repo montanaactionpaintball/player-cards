@@ -79,7 +79,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 </div>
 <p class="note" id="samp">Sample card shown. Change anything on the right.</p>
 <div id="sheetout" style="display:none;margin-top:12px"><p class="note">Letter-size print sheet: print at 100% (actual size), then cut on the corner marks. With no cards added it fills a page with copies of this card. On a phone, press and hold to save; on a computer, right-click and Save image.</p></div>
-<div id="out"><p class="note">Your card is below. On a phone, press and hold it to save. On a computer, right-click and choose Save image. Print at <span id="psize">3.375 × 2.125 in</span>.</p><img id="outimg" alt="Your finished player card"></div>
+<div id="out"><p class="note">Your card is below. On a phone, tap Save Image (or press and hold the card) to put it in your photos. On a computer, right-click and choose Save image. Print at <span id="psize">3.375 × 2.125 in</span>.</p><img id="outimg" alt="Your finished player card"></div>
 </section>
 
 <section class="panel" aria-label="Card options">
@@ -785,7 +785,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='emclear'){st.emimg=null;$('emfile').value=''}
  else if(b.dataset.acc){st.acc=b.dataset.acc;emThumbs()}
  else if(b.id=='rand'){const okBg=BGS.filter(x=>{const t=document.querySelector(`[data-bg="${x[0]}"]`);return !t||!t.hidden});st.bg=pick(okBg.length?okBg:BGS)[0];st.bgimg=null;const ro=s=>{const o=[...$(s).options].filter(o=>!o.disabled&&!o.hidden);if(o.length)$(s).value=pick(o).value};ro('title');ro('role');$('fx').value=Math.random()<.5?$('fx').options[0].value:pick([...$('fx').options]).value;{const ok=EMS.filter(e=>!(typeof KIDEM!='undefined'&&KIDEM&&KIDEM.has&&KIDEM.has(e[0])));const e=pick(ok.length?ok:EMS);Object.assign(st.em,{f:e[2],y:e[3],rot:0,sz:1,y2:'nil'});st.fin=pick(FINS)[0];$('fin').value=st.fin;toEditor()}st.acc=pick(ACCS);st.tint=Math.random()<.4?0:Math.floor(Math.random()*TINTS.length);thumbs();tintSwatches();emThumbs()}
- else if(b.id=='save'){const url=cv.toDataURL('image/png');$('outimg').src=url;$('out').style.display='block';try{const a=document.createElement('a');a.href=url;a.download=((val('cs')||'player')+'-card.png').replace(/[^\w.-]/g,'_');document.body.appendChild(a);a.click();a.remove()}catch(err){}$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ else if(b.id=='save'){const url=cv.toDataURL('image/png');$('outimg').src=url;$('out').style.display='block';const fn=((val('cs')||'player')+'-card.png').replace(/[^\w.-]/g,'_');const touch=(navigator.maxTouchPoints>0)||matchMedia('(pointer:coarse)').matches;if(touch&&navigator.canShare){try{const bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const f=new File([u8],fn,{type:'image/png'});if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:'My player card'}).catch(()=>{})}catch(e){}$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}try{const a=document.createElement('a');a.href=url;a.download=((val('cs')||'player')+'-card.png').replace(/[^\w.-]/g,'_');document.body.appendChild(a);a.click();a.remove()}catch(err){}$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  else return;
  $('samp').hidden=true;pressAll();draw()});
 document.querySelectorAll('#fx,#size,#hole,#hpos,#pass,#cs,#tag,#title,#role,#yrs,#load,#zoom').forEach(i=>i.addEventListener('input',()=>{$('samp').hidden=true;draw()}));
