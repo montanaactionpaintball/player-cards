@@ -63,6 +63,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .file input{font-size:15px}
 details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:700;min-height:32px}
 input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px}
+.segl{margin-top:10px;color:var(--dim);font-weight:600}.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.seg button{flex:1 1 140px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--dim);font-weight:600}
 </style>
 <main>
@@ -82,8 +83,11 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 
 <section class="panel" aria-label="Card options">
 <h2>Badge size</h2>
-<select id="size" aria-label="Badge size"></select>
-<label class="chk"><input id="slot" type="checkbox"> Show lanyard slot guide</label>
+<select id="size" aria-label="Badge size" hidden></select>
+<div class="segl">Direction</div><div class="seg" id="segdir" role="group" aria-label="Card direction"><button type="button" data-v="h">Horizontal (wide)</button><button type="button" data-v="v">Vertical (tall)</button></div>
+<div class="segl">Size</div><div class="seg" id="segsz" role="group" aria-label="Card size"><button type="button" data-v="cr80">Standard (CR80)</button><button type="button" data-v="cr100">Oversized (CR100)</button></div>
+<label for="hole">Badge hole</label><select id="hole"><option value="none">No hole</option><option value="slot">Slot punch (badge clip or lanyard)</option><option value="round">Round hole (ring or ball chain)</option></select>
+<p class="note" style="margin:4px 0 0">The hole shows as a dashed punch guide at the top of the card.</p>
 
 <h2>Player</h2>
 <div class="file"><label for="photo" style="margin:0">Your photo</label><input id="photo" type="file" accept="image/*"></div>
@@ -758,12 +762,12 @@ function drawP(){const A=st.acc,cs=(val('cs')||'Callsign').toUpperCase(),tag=val
 function draw(){const z=SIZES.find(q=>q[0]==$('size').value)||SIZES[0];cv.width=z[2];cv.height=z[3];$('psize').textContent=z[4];
  const portrait=z[3]>z[2],L=portrait?640:1050;W=L;H=L*z[3]/z[2];BH=H*.6;
  cx.setTransform(z[2]/L,0,0,z[2]/L,0,0);cx.clearRect(0,0,W,H);portrait?drawP():drawL();ctBand();
- if($('slot').checked){cx.save();cx.setLineDash([8,6]);cx.strokeStyle='#ffffffcc';cx.lineWidth=2;const sw=W*.16,sh=H*.025,sx=(W-sw)/2,sy=H*.035;cx.beginPath();cx.rect(sx,sy,sw,sh);cx.stroke();cx.restore()}
+ holeGuide();segSync();
  $('bgn').textContent=st.bgimg?'Your upload':(BGS.find(b=>b[0]==st.bg)||BGS[0])[1];$('tn').textContent=TINTS[st.tint].n;$('emn').textContent=st.noem?'None':st.emimg?'Your upload':((FR.find(f=>f[0]==st.em.f)||['',''])[1]+' · '+(SY.find(y=>y[0]==st.em.y)||['','No symbol'])[1]);
  save()}
 
 function load(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>cb(i);i.src=r.result};r.readAsDataURL(f)}
-const FIELDS=['fx','size','cs','tag','title','role','yrs','pass','load','bday','ctype'];
+const FIELDS=['fx','size','hole','cs','tag','title','role','yrs','pass','load','bday','ctype'];
 function save(){try{localStorage.setItem('mapCard3',JSON.stringify({tint:st.tint,bg:st.bg,em:st.em,fin:st.fin,noem:st.noem,acc:st.acc,...Object.fromEntries(FIELDS.map(k=>[k,$(k).value]))}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem('mapCard3')||'null');if(s){['tint','bg','em','fin','noem','acc'].forEach(k=>s[k]!=null&&(st[k]=s[k]));if(typeof st.em!='object')st.em=preset(EMS[0]);FIELDS.forEach(k=>s[k]!=null&&($(k).value=s[k]));$('samp').hidden=true}}catch(e){}
 if(st.em&&st.em.real===undefined)st.em.real=true;if(!$('cs').value)$('cs').value='Raven';
@@ -780,7 +784,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='save'){const url=cv.toDataURL('image/png');$('outimg').src=url;$('out').style.display='block';try{const a=document.createElement('a');a.href=url;a.download=((val('cs')||'player')+'-card.png').replace(/[^\w.-]/g,'_');document.body.appendChild(a);a.click();a.remove()}catch(err){}$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  else return;
  $('samp').hidden=true;pressAll();draw()});
-document.querySelectorAll('#fx,#size,#pass,#cs,#tag,#title,#role,#yrs,#load,#zoom,#slot').forEach(i=>i.addEventListener('input',()=>{$('samp').hidden=true;draw()}));
+document.querySelectorAll('#fx,#size,#hole,#pass,#cs,#tag,#title,#role,#yrs,#load,#zoom').forEach(i=>i.addEventListener('input',()=>{$('samp').hidden=true;draw()}));
 $('photo').addEventListener('change',e=>load(e.target.files[0],i=>{st.photo=i;draw()}));
 $('qr').addEventListener('change',e=>load(e.target.files[0],i=>{st.qr=i;$('samp').hidden=true;draw()}));
 $('bgfile').addEventListener('change',e=>load(e.target.files[0],i=>{st.bgimg=i;pressAll();draw()}));
@@ -803,7 +807,13 @@ function kids(){const a=ageNow(),t=a==null?0:a<15?15:a<18?18:0;const pick=k=>new
  if(bg.has(st.bg))st.bg='nv';if(ti.has($('title').value)){const f=[...$('title').options].find(o=>!o.disabled);if(f)$('title').value=f.value}
  const cur=EMS.find(e=>e[2]==st.em.f&&e[3]==st.em.y);if(cur&&em.has(cur[0]))Object.assign(st.em,{f:'shield',y:'skull'});
  $('kidnote').textContent=t?`Kids mode on (under ${t}): mature cards, titles and emblems are hidden.`:''}
-function ctBand(){const t=$('ctype').value;if(t=='player')return;const bh=H*.075;cx.save();if(t=='ref'){cx.fillStyle='#111';cx.fillRect(0,0,W,bh);cx.fillStyle='#fff';for(let x=0;x<W;x+=bh*1.2)cx.fillRect(x,0,bh*.6,bh);cx.fillStyle='#111';cx.fillRect(W/2-bh*2.6,0,bh*5.2,bh);cx.fillStyle='#fff'}else{cx.fillStyle='#ff7a1a';cx.fillRect(0,0,W,bh);cx.fillStyle='#111'}cx.font=`${bh*.72}px "Saira Stencil One",Impact,sans-serif`;cx.textAlign='center';cx.fillText(t=='ref'?'REFEREE':'STAFF',W/2,bh*.76);cx.textAlign='left';cx.restore()}
+function upi(){const z=SIZES.find(q=>q[0]==$('size').value)||SIZES[0];return 300*W/z[2]}
+function holeBot(){const h=$('hole').value,u=upi();return h=='slot'?u*.3:h=='round'?u*.42:0}
+function holeGuide(){const h=$('hole').value;if(h=='none')return;const u=upi();cx.save();cx.beginPath();if(h=='slot'){const sw=u*.55,sh=u*.14,sx=(W-sw)/2,sy=u*.13,r=sh/2;cx.moveTo(sx+r,sy);cx.arcTo(sx+sw,sy,sx+sw,sy+sh,r);cx.arcTo(sx+sw,sy+sh,sx,sy+sh,r);cx.arcTo(sx,sy+sh,sx,sy,r);cx.arcTo(sx,sy,sx+sw,sy,r);cx.closePath()}else{cx.arc(W/2,u*.25,u*.125,0,7)}cx.fillStyle='#ffffff26';cx.fill();cx.lineWidth=3;cx.strokeStyle='#000a';cx.stroke();cx.setLineDash([7,5]);cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.restore()}
+function segSync(){const v=$('size').value;document.querySelectorAll('#segdir button').forEach(b=>b.setAttribute('aria-pressed',String(v.endsWith(b.dataset.v))));document.querySelectorAll('#segsz button').forEach(b=>b.setAttribute('aria-pressed',String(v.startsWith(b.dataset.v))))}
+function setSize(sz,dir){const v=$('size').value;$('size').value=(sz||v.slice(0,-1))+(dir||v.slice(-1));$('size').dispatchEvent(new Event('input'))}
+document.querySelectorAll('#segdir button').forEach(b=>b.addEventListener('click',()=>setSize(null,b.dataset.v)));document.querySelectorAll('#segsz button').forEach(b=>b.addEventListener('click',()=>setSize(b.dataset.v,null)));
+function ctBand(){const t=$('ctype').value;if(t=='player')return;const bh=H*.075,y0=holeBot();cx.save();cx.translate(0,y0);if(t=='ref'){cx.fillStyle='#111';cx.fillRect(0,0,W,bh);cx.fillStyle='#fff';for(let x=0;x<W;x+=bh*1.2)cx.fillRect(x,0,bh*.6,bh);cx.fillStyle='#111';cx.fillRect(W/2-bh*2.6,0,bh*5.2,bh);cx.fillStyle='#fff'}else{cx.fillStyle='#ff7a1a';cx.fillRect(0,0,W,bh);cx.fillStyle='#111'}cx.font=`${bh*.72}px "Saira Stencil One",Impact,sans-serif`;cx.textAlign='center';cx.fillText(t=='ref'?'REFEREE':'STAFF',W/2,bh*.76);cx.textAlign='left';cx.restore()}
 const SHEET=[];
 function sheetLbl(){$('addsheet').textContent=`Add to print sheet (${SHEET.length})`}
 $('addsheet').addEventListener('click',()=>{if(SHEET.length>=24)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);SHEET.push(c);sheetLbl()});
